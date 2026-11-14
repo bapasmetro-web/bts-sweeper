@@ -1,22 +1,39 @@
 {
   "expo": {
-    "name": "frontend",
+    "name": "RF Sweeper",
     "slug": "frontend",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "frontend",
-    "userInterfaceStyle": "automatic",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#050505",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.emergent.btssweeper.t65i35"
+      "bundleIdentifier": "com.emergent.btssweeper.t65i35",
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "Map your position against nearby cell towers",
+        "NSLocationAlwaysAndWhenInUseUsageDescription": "Keep field tracking running with the screen off",
+        "UIBackgroundModes": ["location", "fetch"]
+      }
     },
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
         "backgroundColor": "#000000"
       },
-      "package": "com.emergent.btssweeper.t65i35"
+      "package": "com.emergent.btssweeper.t65i35",
+      "permissions": [
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_BACKGROUND_LOCATION",
+        "FOREGROUND_SERVICE",
+        "FOREGROUND_SERVICE_LOCATION",
+        "READ_PHONE_STATE",
+        "REQUEST_IGNORE_BATTERY_OPTIMIZATIONS",
+        "WAKE_LOCK",
+        "ACCESS_NETWORK_STATE"
+      ]
     },
     "web": {
       "bundler": "metro",
@@ -38,7 +55,19 @@
       "expo-image",
       "expo-secure-store",
       "expo-web-browser",
-      "expo-status-bar"
+      "expo-status-bar",
+      [
+        "expo-location",
+        {
+          "locationAlwaysAndWhenInUsePermission": "Keep field tracking running with the screen off",
+          "locationWhenInUsePermission": "Map your position against nearby cell towers",
+          "isAndroidBackgroundLocationEnabled": true,
+          "isAndroidForegroundServiceEnabled": true,
+          "isIosBackgroundLocationEnabled": true
+        }
+      ],
+      "expo-sharing",
+      "@react-native-vector-icons/material-design-icons"
     ],
     "experiments": {
       "typedRoutes": true

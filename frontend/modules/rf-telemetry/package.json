@@ -1,0 +1,6 @@
+{
+  "name": "rf-telemetry",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local Expo module: Android TelephonyManager / CellInfo reader for RF telemetry"
+}

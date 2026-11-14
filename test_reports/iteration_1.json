@@ -1,0 +1,48 @@
+{
+  "summary": "Backend: 18/19 pytest pass (device register, /location->/team, telemetry batch stable filter + reasons + client_id dedupe + 401, query/heatmap/export csv|json|kml, JSON/CSV import, CLF v4 tower import, exact/ECI-sibling/nearby tower search). Only failure: invalid JSON upload to /api/telemetry/import returns 500. Frontend (390x844 web): setup register -> skip/start, Sinyal tab (serving cell, metrics, verdict, 5 neighbors), BTS search (fill serving/GPS, exact+nearby results, not-found text, lock -> /map), Peta (Leaflet iframe, target panel distance/bearing/DALAM SEKTOR, beamwidth chips, heat toggle, center, clear), Log (tracking switch, passed/rejected/queue counters, auto-sync every 15s, sync-now, CSV/JSON/KML export, CLF + log import via file picker) all work. One frontend bug found and FIXED: operator chips Indosat/Smartfren did not change the simulated operator (stayed on Telkomsel). No deprecated Expo packages detected (expo-av/expo-barcode-scanner/expo-background-fetch not used).",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST /api/telemetry/import", "issue": "Malformed JSON file (e.g. '[{broken') raises JSONDecodeError -> HTTP 500. Also a JSON whose rows aren't objects (e.g. {\"records\":\"x\"} or [1,2]) -> AttributeError 500. Should return 400 with a message. server.py:350-359"},
+      {"endpoint": "POST /api/towers/import", "issue": "No auth at all - anyone can upsert/overwrite tower records in the CLF DB. Consider requiring the device Bearer token like /telemetry/import."},
+      {"endpoint": "is_stable() server.py:149", "issue": "`(r.get('gps_accuracy') or 9999) > 25` treats gps_accuracy=0 as 9999 and rejects it as akurasi_gps. Use an explicit None check."},
+      {"endpoint": "GET /api/team, /api/telemetry, /api/telemetry/export", "issue": "Unauthenticated - live location of every unit and all telemetry is publicly readable. OK for the MVP but worth noting."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Operator chips (Sinyal tab)", "issue": "FIXED BY TESTER: tapping Indosat or Smartfren kept showing Telkomsel. Cause: rf.tsx:131 passes operator mncs[0] (Indosat=1, Smartfren=9) to simulateSnapshot, SIM_NET only has 10/21/11/28, so it fell back to 10. Fix in telemetry.ts simulateSnapshot: map the preferred MNC to the SIM MNC of the same operator. Verified: indosat->21/20310/6130x, xl->11/30120, smartfren->28/40050, telkomsel->10/10201.", "testID": "operator-chip-indosat, operator-chip-smartfren", "priority": "HIGH (fixed)"}
+    ],
+    "integration_issues": [
+      {"flow": "BTS search with radius > 50", "issue": "Backend returns 422 (radius_km le=50) but the UI shows the generic 'Gagal menghubungi server. Coba lagi.'. Clamp or validate radius client-side (max 50), or show the validation reason.", "affected_testIDs": ["input-radius", "search-error"]}
+    ],
+    "design_issues": [
+      {"screen": "Sinyal (index)", "issues": ["Header title 'TELEMETRI SINYAL' wraps onto 2 lines at 390px because of the SIMULASI/LIVE pills; reduce letterSpacing/font size or give it numberOfLines={1}."]},
+      {"screen": "BTS (target)", "issues": ["'Kunci Target' compact buttons are 40px tall, under the 44px minimum touch target.", "Operator chips are about 36px tall, also under 44px."]},
+      {"screen": "Global toast", "issues": ["The 'Unit terdaftar' toast stays over the tab header for a few seconds after leaving setup and covers the title. Minor."]}
+    ],
+    "react_native_issues": []
+  },
+  "test_report_links": ["/app/backend/tests/test_rf_telemetry_api.py", "/app/test_reports/pytest/pytest_results.xml"],
+  "action_items": [
+    "Wrap json.loads and the row parsing in /api/telemetry/import in try/except and return 400 for malformed files or non-object rows.",
+    "Consider requiring the Bearer token on POST /api/towers/import.",
+    "is_stable: replace `(gps_accuracy or 9999)` with an explicit None check.",
+    "BTS tab: validate/clamp radius to 0-50 km client-side, or surface the 422 detail instead of the generic network error.",
+    "Make 'Kunci Target' buttons and operator chips at least 44px tall; stop the Sinyal header title wrapping.",
+    "rf.tsx:136: on web, if the user turns the 'Mode Simulasi' switch off, useSim stays true (no native module) but simFix stops updating, so GPS goes stale or null. Keep updating simFix whenever useSim is true and no real fix exists, or disable the switch when nativeAvailable is false."
+  ],
+  "critical_code_review_comments": [
+    "Simulator operator mapping bug (fixed): see ui_bugs.",
+    "Export (Log tab) calls /telemetry/export without device_id, so it downloads every unit's data. Confirm this is intended.",
+    "upsert_towers count expression `upserted + modified + matched - modified` is just upserted + matched. Works, but simplify it.",
+    "All files are under 700 lines; testIDs are present on all interactive elements."
+  ],
+  "updated_files": ["/app/frontend/src/lib/telemetry.ts (simulateSnapshot operator mapping fix)", "/app/backend/tests/test_rf_telemetry_api.py (new)"],
+  "success_rate": {"backend": "95% (18/19)", "frontend": "~95% (all requested flows pass after the operator-chip fix)"},
+  "seed_data_creation": "None kept. All TEST_ devices, telemetry, location_history and the test towers (mnc 99) created during testing were deleted by their ids/keys. Pre-existing devices 'Unit Alpha-1' and 'Unit Bravo' and the 24 seeded towers were left untouched.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run with: pytest /app/backend/tests/test_rf_telemetry_api.py. It cleans up after itself via pymongo using MONGO_URL/DB_NAME. Frontend env var is EXPO_PUBLIC_BACKEND_URL. On web, a 'Kunci Target' button that sits under the sticky 'CARI TARGET' bar gets intercepted when clicked with force=True: scroll it to the center first (scrollIntoView block:'center') and use a normal click. Export buttons open the URL in a new tab (Linking.openURL).",
+  "rca_of_issue": "Operator chip bug: rf.tsx:131 prefMnc = operatorByKey(key).mncs[0] -> Indosat 1 / Smartfren 9; telemetry.ts simulateSnapshot did `SIM_NET[preferredMnc] ? preferredMnc : 10`, so it fell back to Telkomsel. Fixed by resolving to the SIM_MNCS entry with the same operator key."
+}

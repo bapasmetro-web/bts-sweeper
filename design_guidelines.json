@@ -1,0 +1,160 @@
+{
+  "app_name": "Telemetry & Field-Tracking System",
+  "personality": "7 Dark-First Utility DARK",
+  "personality_one_liner": "A sharp, tactical, and high-contrast command center designed for live tracking and rapid data ingestion in the field.",
+  "color": {
+    "surface": "#050505",
+    "onSurface": "#F5F7FA",
+    "surfaceSecondary": "#111318",
+    "onSurfaceSecondary": "#A3ADC2",
+    "surfaceTertiary": "#1C1F26",
+    "onSurfaceTertiary": "#E2E8F0",
+    "surfaceInverse": "#F5F7FA",
+    "onSurfaceInverse": "#050505",
+    "brand": "#39FF14",
+    "brandPrimary": "#39FF14",
+    "onBrandPrimary": "#050505",
+    "brandSecondary": "#00E5FF",
+    "onBrandSecondary": "#050505",
+    "brandTertiary": "#1B3B22",
+    "onBrandTertiary": "#39FF14",
+    "telkomsel": "#E1142B",
+    "indosat": "#FFC400",
+    "xl": "#0055A5",
+    "smartfren": "#E6007E",
+    "success": "#39FF14",
+    "onSuccess": "#050505",
+    "warning": "#FFC400",
+    "onWarning": "#050505",
+    "error": "#E1142B",
+    "onError": "#F5F7FA",
+    "info": "#00E5FF",
+    "onInfo": "#050505",
+    "border": "#2C3240",
+    "borderStrong": "#39FF14",
+    "divider": "#1C1F26",
+    "muted": "#64748B",
+    "onBrand": "#050505"
+  },
+  "typography": {
+    "displayFontFamily": "Rajdhani",
+    "textFontFamily": "IBM Plex Sans",
+    "scale": {
+      "sm": 12,
+      "base": 14,
+      "lg": 16,
+      "xl": 20,
+      "2xl": 24
+    }
+  },
+  "spacing": {
+    "rule": "Dense information architecture with tactical padding. Minimal decorative whitespace. Rely on dividers and surface contrast for structure.",
+    "xs": 4,
+    "sm": 8,
+    "md": 12,
+    "lg": 16,
+    "xl": 24,
+    "2xl": 32,
+    "3xl": 48
+  },
+  "radius_tokens": {
+    "sm": 4,
+    "md": 8,
+    "lg": 12,
+    "pill": 999
+  },
+  "shadow_tier": "0",
+  "navigation": "bottom_tabs",
+  "icon_set": "MaterialCommunityIcons",
+  "glassmorphism": {
+    "enabled": "false",
+    "do's": [
+      "Use only for the map overlay bottom sheet or sticky headers over the map where geographical context must not be fully obscured."
+    ],
+    "dont's": [
+      "Do not use on data dashboards, forms, or logs. Tactical utility interfaces require zero-latency readability, meaning solid surface secondary fills are preferred."
+    ]
+  },
+  "platform_libraries": {
+    "glass": {
+      "ios": "expo-glass-effect",
+      "android": "expo-blur",
+      "low_end_android_fallback": "solid surfaceSecondary"
+    },
+    "image": "expo-image",
+    "blur": "expo-blur",
+    "bottom_sheet": "@gorhom/bottom-sheet",
+    "animation": "react-native-reanimated",
+    "gesture": "react-native-gesture-handler"
+  },
+  "screens": [
+    {
+      "name": "Dashboard Sinyal",
+      "purpose": "Live signal telemetry dashboard displaying serving and neighbor cells.",
+      "states": {
+        "loading": "High-contrast skeleton loaders with a pulse effect in neon green.",
+        "empty": "No signal data. 'Menunggu pembacaan sinyal...' with an active scanning radar animation.",
+        "error": "Failed to read telemetry. 'Akses Telemetri Gagal' with retry button."
+      },
+      "layout": "Use a 2-column grid at the top for live critical metrics (RSRP, SINR, Band, EARFCN) using oversized Rajdhani font. Below, a scrollable list of neighbor cells. Each cell card must prominently display the operator's brand color (Telkomsel, Indosat, XL, Smartfren) as a left-border accent or chip."
+    },
+    {
+      "name": "Peta Live",
+      "purpose": "Dark/neon theme team tracking map with BTS sector cone and directional guide.",
+      "states": {
+        "loading": "Map loading spinner overlay.",
+        "empty": "N/A - Map always shows current user location if GPS is active.",
+        "error": "GPS error full-screen tactical warning."
+      },
+      "layout": "Full-bleed map with dark mode tile style. Floating Action Buttons (FABs) for layers and center-location. A floating bottom sheet (gorhom) containing the active BTS target, showing a neon green directional line on the map. Team avatars should use the provided placeholder images."
+    },
+    {
+      "name": "Cari BTS",
+      "purpose": "Lookup form to target a specific tower based on offline CLF DB.",
+      "states": {
+        "loading": "Searching local DB spinner.",
+        "empty": "Empty state illustration of a tactical map when no recent searches exist.",
+        "error": "Tower not found. 'Tower tidak ditemukan di database CLF.'"
+      },
+      "layout": "Strict single-column form with labels above inputs. Inputs must have border outlines. A sticky 'Cari Target' CTA fixed to the bottom. Once found, displays a summary card with a button to lock target on map."
+    },
+    {
+      "name": "Log & Sinkronisasi",
+      "purpose": "Queue for offline data, auto-sync status, and import/export.",
+      "states": {
+        "loading": "Syncing progress bar.",
+        "empty": "Empty queue uses the server database sync icon with text 'Semua data telah disinkronkan.'",
+        "error": "Sync failed error banner."
+      },
+      "layout": "A stacked list of buffered logs. Top section shows system status (Online/Offline) and a master toggle for background tracking. Floating primary CTA for Export CSV/JSON."
+    }
+  ],
+  "images": {
+    "map_background_fallback": {
+      "url": "https://images.unsplash.com/photo-1641355262431-021a396d4fe5?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA2ODl8MHwxfHNlYXJjaHwxfHxhYnN0cmFjdCUyMHRhY3RpY2FsJTIwbWFwJTIwZGFya3xlbnwwfHx8fDE3OTQ2OTExNTJ8MA&ixlib=rb-4.1.0&q=85",
+      "alt": "Abstract dark tactical map background"
+    },
+    "empty_state_sync": {
+      "url": "https://images.unsplash.com/photo-1633412802994-5c058f151b66?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA2MjJ8MHwxfHNlYXJjaHwxfHxzZXJ2ZXIlMjBkYXRhYmFzZSUyMHN5bmMlMjBpY29ufGVufDB8fHx8MTc5NDY5MTE1Mnww&ixlib=rb-4.1.0&q=85",
+      "alt": "Server database sync icon"
+    },
+    "team_avatar_1": {
+      "url": "https://images.unsplash.com/photo-1740252117070-7aa2955b25f8?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2NzR8MHwxfHNlYXJjaHwyfHx0ZWFtJTIwbWVtYmVyJTIwYXZhdGFyJTIwcG9ydHJhaXR8ZW58MHx8fHwxNzk0NjkxMTUyfDA&ixlib=rb-4.1.0&q=85",
+      "alt": "Team member 1"
+    },
+    "team_avatar_2": {
+      "url": "https://images.unsplash.com/photo-1740252117044-2af197eea287?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2NzR8MHwxfHNlYXJjaHwxfHx0ZWFtJTIwbWVtYmVyJTIwYXZhdGFyJTIwcG9ydHJhaXR8ZW58MHx8fHwxNzk0NjkxMTUyfDA&ixlib=rb-4.1.0&q=85",
+      "alt": "Team member 2"
+    }
+  },
+  "instructions_to_main_agent": [
+    "Strictly follow the Dark-First Utility DARK guidelines. The app should feel like a tactical command center.",
+    "Do NOT use typical blue or purple tones. The primary system accent is Neon Lime (#39FF14) and Electric Cyan (#00E5FF).",
+    "For the Telecom operators, hardcode the user-specified hex colors exactly: Telkomsel (#E1142B), Indosat (#FFC400), XL (#0055A5), Smartfren (#E6007E). As actual logos couldn't be sourced reliably via the tool, use Initials in a tinted square/circle matching these brand colors as Tier 3 fallbacks.",
+    "Typography: Use Rajdhani for all metrics, numbers, coordinates, and high-level headings. Use IBM Plex Sans for standard text and form labels.",
+    "All UI copy must be in Indonesian.",
+    "Map Implementation: The map must be stylized using a dark/night JSON configuration. Draw the V-shape sector cone and directional line overlay using SVG or Map Polygon features in neon green.",
+    "The primary call-to-action buttons (e.g., 'Cari Target') must be sticky at the bottom of the form screens.",
+    "Do NOT add any login screens or admin panels. This is exclusively a field app."
+  ]
+}
